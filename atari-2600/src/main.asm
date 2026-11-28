@@ -36,8 +36,8 @@ reset:
   ;sei     ; SEt Interruption disable (save 1 byte by ignoring this)
   cld     ; (CLear Decimal) disable BCD math
 
-  ; At the start, the machine memory could be in any state, and that's good!
-  ; We can use those leftover bytes as seed for RND before doing cleaning ZP
+  ; At start, the machine memory can be in any state, and that's good! The
+  ; garbage value of those bytes before cleaning ZP is used here as RNG
   lda RANDOM
   adc RND_MEM_LOC_1
   adc RND_MEM_LOC_2
