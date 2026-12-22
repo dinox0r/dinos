@@ -93,7 +93,7 @@ score_setup_kernel:;---->>> 2 scanlines <<<----
 
   ; 1st scanline ==============================================================
                ; - (0)
-  ; The v-blank section ends with the following 
+  ; The previous section (v-blank) ends with the following
   ; sta WSYNC  ; - (0) Finishes any remaining v-blank
   ; sta HMOVE  ; 3 (3)
   ; sta VBLANK ; 3 (6) Turns v-blank off (reg A is 0)
@@ -109,7 +109,7 @@ score_setup_kernel:;---->>> 2 scanlines <<<----
   ;
   ; bool TEMP = not (GAME_FLAGS & FLAG_MAX_SCORE_AVAILABLE)
   ; TEMP = TEMP or (FRAME_COUNT % 4) != 0
-  ; if TEMP goto main_score_kernel_setup
+  ; if TEMP == 0 then goto hi_score_overlay_kernel_setup
   ;
   ; This implementation reduces ROM usage and avoids extra branching.
   ; Both paths start with the same CPU cycle count, making it easier for
@@ -119,7 +119,7 @@ score_setup_kernel:;---->>> 2 scanlines <<<----
   eor #FLAG_MAX_SCORE_AVAILABLE       ; 2 (13)
   sta TEMP                            ; 3 (16)
   lda FRAME_COUNT                     ; 3 (19)
-  and #3                              ; 2 (21)
+  and #1                              ; 2 (21)
   ora TEMP                            ; 3 (24)
   sbeq hi_score_overlay_kernel_setup  ; 2/3 (26/27)
 
@@ -238,8 +238,9 @@ _wait_for_hmclr_safe_strobing_2:
 
   ; 3rd scanline ==============================================================
                ; - (0)
-  sta HMOVE
-  ldx #6
+  sta HMOVE    ; 3 (3)
+  ldx #6       ; 2 (5)
+
 hi_score_overlay_kernel:
   ; end of 3rd, and 4th to 10th scanline ======================================
   sta WSYNC                ; 3 (73 -> 76)
